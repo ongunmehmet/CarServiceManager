@@ -1,0 +1,9 @@
+# Backend build context'ini küçük tut. Backend Dockerfile yalnız pom.xml + src kopyalar;
+# ama docker build TÜM context'i daemon'a gönderir -> ağır/gereksizleri hariç tut.
+frontend
+target
+.git
+.idea
+*.iml
+HELP.md
+*.md

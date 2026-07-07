@@ -34,7 +34,7 @@ services:
       start_period: 30s
 
   backend:
-    build: ./backend
+    build: .
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-carservice}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-carservice}

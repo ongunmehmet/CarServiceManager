@@ -14,4 +14,6 @@ public interface OutboxRepository extends JpaRepository<OutboxEvent, Long> {
 
     @Query("select e from OutboxEvent e where e.status = :status order by e.createdAt asc")
     List<OutboxEvent> findPending(@Param("status") OutboxEvent.Status status, Pageable pageable);
+
+    long countByStatus(OutboxEvent.Status status);
 }
