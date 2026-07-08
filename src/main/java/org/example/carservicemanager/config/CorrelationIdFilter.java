@@ -12,14 +12,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/**
- * Tags every request with a correlation id (from the inbound header, or a fresh UUID) and puts it
- * in the SLF4J MDC, so all log lines for one request share an id. Echoed back in the response
- * header so a client/proxy can correlate too. Runs first so the id is present for everything after.
- *
- * <p>Note: MDC is thread-bound, so the id covers the synchronous request path. The async
- * outbox→audit hop (poller/consumer threads) would need the id carried on the event to propagate.
- */
+
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class CorrelationIdFilter extends OncePerRequestFilter {

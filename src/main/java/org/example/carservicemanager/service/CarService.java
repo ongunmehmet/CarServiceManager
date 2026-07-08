@@ -10,6 +10,8 @@ import org.example.carservicemanager.error.DuplicateLicensePlateException;
 import org.example.carservicemanager.error.ResourceNotFoundException;
 import org.example.carservicemanager.outbox.OutboxWriter;
 import org.example.carservicemanager.repository.CarRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,6 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CarService {
+
+    private static final Logger log = LoggerFactory.getLogger(CarService.class);
 
     private final CarRepository carRepository;
     private final OutboxWriter outboxWriter;
@@ -52,6 +56,7 @@ public class CarService {
             throw new DuplicateLicensePlateException(plate);
         }
         outboxWriter.append(EventType.CAR_CREATED, car.getId(), CarEventPayload.from(car));
+        log.info("Car created: id={} plate={}", car.getId(), car.getLicensePlate());
         return CarResponse.from(car);
     }
 
@@ -69,6 +74,7 @@ public class CarService {
             throw new DuplicateLicensePlateException(plate);
         }
         outboxWriter.append(EventType.CAR_UPDATED, car.getId(), CarEventPayload.from(car));
+        log.info("Car updated: id={} plate={}", car.getId(), car.getLicensePlate());
         return CarResponse.from(car);
     }
 

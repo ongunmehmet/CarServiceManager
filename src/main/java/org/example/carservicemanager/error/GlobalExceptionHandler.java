@@ -80,7 +80,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.badRequest().body(pd);
     }
 
-    /** @Positive vb. path/param kısıtları ihlal edilince (örn. GET /api/cars/-5). */
     @Override
     protected ResponseEntity<Object> handleHandlerMethodValidationException(
             HandlerMethodValidationException ex, HttpHeaders headers,
@@ -121,7 +120,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 "DATA_STORE_UNAVAILABLE");
     }
 
-    /** Last resort: never leak a stack trace or the framework's default error page. */
+
     @ExceptionHandler(Exception.class)
     ProblemDetail handleUnexpected(Exception ex) {
         log.error("Unexpected error", ex);

@@ -14,6 +14,8 @@ import org.example.carservicemanager.error.StaleUpdateException;
 import org.example.carservicemanager.outbox.OutboxWriter;
 import org.example.carservicemanager.repository.CarRepository;
 import org.example.carservicemanager.repository.ServiceRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -25,6 +27,7 @@ import java.util.List;
 @Service
 public class ServiceService {
 
+    private static final Logger log = LoggerFactory.getLogger(ServiceService.class);
 
     static final int MAX_ACTIVE_PER_CAR = 2;
 
@@ -45,7 +48,7 @@ public class ServiceService {
 
     @Transactional(readOnly = true)
     public Page<ServiceResponse> list(Long carId, ServiceStatus status, String title, Pageable pageable) {
-        // Boş/whitespace başlığı null'a indir -> JPQL'de filtre devre dışı kalsın
+
         String titleFilter = (title == null || title.isBlank()) ? null : title.trim();
         return serviceRepository.search(carId, status, titleFilter, pageable).map(this::toResponse);
     }
@@ -62,6 +65,7 @@ public class ServiceService {
         ServiceEntity service = new ServiceEntity(request.title().trim(), trimToNull(request.description()), car);
         service = serviceRepository.saveAndFlush(service);
         outboxWriter.append(EventType.SERVICE_CREATED, service.getId(), ServiceEventPayload.from(service));
+        log.info("Service created: id={} carId={} status={}", service.getId(), car.getId(), service.getStatus());
         return toResponse(service);
     }
 
@@ -73,6 +77,7 @@ public class ServiceService {
             throw new StaleUpdateException(service.getVersion());
         }
 
+        ServiceStatus previousStatus = service.getStatus();
         boolean changed = false;
 
         if (request.title() != null || request.description() != null) {
@@ -90,6 +95,11 @@ public class ServiceService {
         if (changed) {
             service = serviceRepository.saveAndFlush(service);
             outboxWriter.append(EventType.SERVICE_UPDATED, service.getId(), ServiceEventPayload.from(service));
+            if (service.getStatus() != previousStatus) {
+                log.info("Service {} status {} -> {}", service.getId(), previousStatus, service.getStatus());
+            } else {
+                log.info("Service {} details updated", service.getId());
+            }
         }
         return toResponse(service);
     }

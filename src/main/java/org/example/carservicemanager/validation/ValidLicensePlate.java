@@ -14,7 +14,7 @@ import java.lang.annotation.Target;
 @Target({ ElementType.FIELD, ElementType.PARAMETER })
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ValidLicensePlate {
-    String message() default "Invalid license plate format. Expected 2-8 alphanumeric characters optionally separated by '-' or space (e.g. 34ABC123, ABC-1234).";
+    String message() default "Invalid Turkish license plate. Expected: province code 01-81, 1-3 letters, 2-5 digits (e.g. 34 ABC 123, 06A1234).";
     Class<?>[] groups() default {};
     Class<? extends Payload>[] payload() default {};
 }
